@@ -328,3 +328,7 @@ Please do so. Also please check if we're covered on each point here please.
 file:///C:/Users/cahil/Downloads/AI_Specialist_Assignment.pdf
 
 If not let me know which we're not on and I'll plan the next steps forward.
+
+## 2026-11-27 00:20:33
+
+CI fail

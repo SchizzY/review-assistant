@@ -1,6 +1,7 @@
 # AI code review of changed C# code.
 # Output is in the job log (summary + full JSON), as annotations on the changed lines, and on the run's Summary tab.
-# Fails the job when the review finds a blocker or major (exit 3) or could not complete (exit 1).
+# Fails the job when the review finds a blocker or major it can show from the diff (exit 3) or could not complete
+# (exit 1). Inferred blockers/majors (they depend on code the reviewer could not see) are listed to verify, as warnings.
 #
 # Setup: add the repository secret OPENROUTER_API_KEY (Settings > Secrets and variables > Actions).
 # The changed code is sent to the model provider configured in src/ReviewAssistant/appsettings.json.

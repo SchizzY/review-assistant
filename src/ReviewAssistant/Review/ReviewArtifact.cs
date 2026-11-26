@@ -35,7 +35,7 @@ public sealed record ReviewArtifact(
 
     /// <summary>Exit code for CI: 0 looks_good, 3 needs_changes, 1 incomplete.</summary>
     [JsonIgnore]
-    public int ExitCode => Verdict switch { "looks_good" => 0, "needs_changes" => 3, _ => 1 };
+    public int ExitCode => Verdict switch { "looks_good" or "needs_verification" => 0, "needs_changes" => 3, _ => 1 };
 
     /// <summary>
     /// Builds the artifact from the raw reviewer outcomes and, if the agent submitted one, its curation.
@@ -76,8 +76,12 @@ public sealed record ReviewArtifact(
             .Concat(extraErrors)
             .ToList();
 
-        var blocking = findings.Any(f => Severity.IsBlocking(f.Severity));
-        var verdict = blocking ? "needs_changes" : errors.Count > 0 ? "incomplete" : "looks_good";
+        // needs_changes: a blocker/major shown from the diff. needs_verification: only inferred blockers/majors
+        // (listed, but they don't fail the gate). incomplete: something wasn't reviewed.
+        var verdict = findings.Any(f => Severity.Blocks(f.Severity, f.Inferred)) ? "needs_changes"
+            : errors.Count > 0 ? "incomplete"
+            : findings.Any(f => Severity.IsBlocking(f.Severity)) ? "needs_verification"
+            : "looks_good";
 
         // Nothing reached a reviewer (no changes, or the diff was refused): there is nothing for the agent to curate.
         var nothingReviewed = parts.Count == 0;
@@ -106,14 +110,22 @@ public sealed record ReviewArtifact(
     /// <summary>The short human summary: verdict, the agent's overview, one line per finding, coverage.</summary>
     public string ToMarkdown()
     {
-        var label = Verdict switch { "needs_changes" => "Needs changes", "looks_good" => "Looks good", _ => "Incomplete" };
+        var label = Verdict switch
+        {
+            "needs_changes" => "Needs changes",
+            "needs_verification" => "Needs verification",
+            "looks_good" => "Looks good",
+            _ => "Incomplete",
+        };
         var counts = string.Join(", ", Counts.Where(c => c.Value > 0).Select(c => $"{c.Value} {c.Key}"));
         var md = new StringBuilder();
         md.AppendLine($"## Review: {label}{(counts.Length > 0 ? $" ({counts})" : "")}");
         md.AppendLine();
         md.AppendLine(Summary);
 
-        Section("Must fix", Findings.Where(f => Severity.IsBlocking(f.Severity)));
+        Section("Must fix", Findings.Where(f => Severity.Blocks(f.Severity, f.Inferred)));
+        Section("Verify (inferred: depends on code the reviewer couldn't see)",
+            Findings.Where(f => Severity.IsBlocking(f.Severity) && f.Inferred));
         Section("Should fix", Findings.Where(f => f.Severity == "minor"));
         Section("Nits", Findings.Where(f => f.Severity == "nit"));
 
