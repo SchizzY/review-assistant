@@ -1,0 +1,103 @@
+# AI code review of changed C# code.
+# Output is in the job log (summary + full JSON), as annotations on the changed lines, and on the run's Summary tab.
+# Fails the job when the review finds a blocker or major (exit 3) or could not complete (exit 1).
+#
+# Setup: add the repository secret OPENROUTER_API_KEY (Settings > Secrets and variables > Actions).
+# The changed code is sent to the model provider configured in src/ReviewAssistant/appsettings.json.
+name: AI code review
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ["**/*.cs", "src/**", "prompts/**", ".github/workflows/review.yml"]
+  push:
+    branches: [main]
+    paths: ["**/*.cs", "src/**", "prompts/**", ".github/workflows/review.yml"]
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "Baseline to review against (branch, tag or SHA). Default: the previous commit."
+        required: false
+
+# Read-only token: the review never writes to the repo or the PR.
+permissions:
+  contents: read
+
+# A new push to the same PR cancels the review of the old one (saves tokens).
+concurrency:
+  group: review-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out (full history, so the baseline commit exists)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Choose the baseline
+        id: base
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+          INPUT_BASE: ${{ inputs.base }}
+        run: |
+          # PRs: everything the PR adds on top of its target branch (the checkout is the PR merged into it).
+          # Pushes: everything since the previous tip of the branch. Fallback: the previous commit.
+          if [ "$EVENT" = "pull_request" ]; then
+            base="origin/$PR_BASE"
+          elif [ -n "$INPUT_BASE" ]; then
+            base="$INPUT_BASE"
+          elif [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            base="$BEFORE"
+          else
+            base="HEAD~1"
+          fi
+          echo "Reviewing changes since: $base"
+          echo "ref=$base" >> "$GITHUB_OUTPUT"
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build
+        run: dotnet build src/ReviewAssistant -c Release
+
+      - name: Check the API key is available
+        id: key
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          # Secrets are not given to pull requests from forks, so the review can't run there.
+          if [ -z "$OPENROUTER_API_KEY" ]; then
+            echo "::warning title=AI review skipped::OPENROUTER_API_KEY is not available (missing secret, or a PR from a fork)."
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: AI review
+        if: steps.key.outputs.available == 'true'
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          BASE: ${{ steps.base.outputs.ref }}
+        run: >
+          dotnet run --project src/ReviewAssistant -c Release --no-build --
+          --Workflow review --Base "$BASE" --Output review-output
+
+      # Optional: the same summary.md, review.json and trace as downloadable files. The log has everything.
+      - name: Keep the result files
+        if: always() && steps.key.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-review
+          path: |
+            review-output/
+            .traces/
+          if-no-files-found: ignore
+          retention-days: 14
