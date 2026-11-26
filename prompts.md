@@ -268,3 +268,29 @@ Okay seems codex review kicked off but it had a rather good bit of feedback.
 
 Our JSON seems like quite a lot considering the minimal change that would need to take place.
 [Attached image. It is on disk at C:\Users\cahil\.bb\thread-storage\thr_78z2tra7t9\Attachments\image-1795724819523-hqtdds.png — use the Read tool to view it.]
+
+## 2026-11-26 23:06:22
+
+Nice have it check each push once a PR is in 'ready for review' since a PR in draft is work in progress.
+
+## 2026-11-26 23:29:53
+
+my PR didn't trigger a check.
+
+## 2026-11-26 23:33:33
+
+Let's merge it in, then let's use this as data against our evals to see if we can improve our skill accuracy.
+
+## 2026-11-26 23:37:06
+
+<task-notification>
+<task-id>bh3brkkmx</task-id>
+<tool-use-id>toolu_013VLiLgVvu2o3oxstyW1FGH</tool-use-id>
+<output-file>C:\Users\cahil\AppData\Local\Temp\claude\6910c55e4fd19951\c6a85a19-84bf-4864-9dd1-e45723833e31\tasks\bh3brkkmx.output</output-file>
+<status>completed</status>
+<summary>Background command "Wait for the main-branch review run" completed (exit code 0)</summary>
+</task-notification>
+
+## 2026-11-26 23:49:51
+
+Please yes.

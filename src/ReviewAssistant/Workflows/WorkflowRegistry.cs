@@ -20,6 +20,7 @@ public static class WorkflowRegistry
         services.AddWorkflow<SeedEvalsWorkflow>("seed-evals", "Rebuild evals/evals.db from evals/cases.json (no API key needed).");
         services.AddWorkflow<DiffWorkflow>("diff", "Show changed C# code since a baseline: --Repo <path> --Base <revision> (no AI).");
         services.AddWorkflow<ReviewWorkflow>("review", "AI review of changed C# code since a baseline: --Repo <path> --Base <revision>.");
+        services.AddWorkflow<EvalWorkflow>("eval", "Score a review skill against the golden dataset in evals/: [--Eval:Tool claude_basic] [--Eval:Case <filter>].");
 
         // ---- Review tools -----------------------------------------------------------
         // The ONLY tools the review lead model can call. Each runs a prompt from prompts/review/

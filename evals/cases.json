@@ -1,19 +1,25 @@
 {
-  "version": 1,
-  "notes": "Golden eval set for the review assistant. Each case is one C# file under evals/cases/. 'anchor' is an exact text snippet that must appear on exactly one line of the file; the seeder turns it into a line number, so line numbers stay correct when a file is edited. The code is written for this dataset as minimal reproductions of well-known issues; the Stack Overflow links are the reference discussion for each issue (no Stack Overflow code is copied). Cases with no expected findings are clean controls for measuring false positives.",
+  "version": 2,
+  "notes": "Golden eval set for the review assistant. Each case is one C# file under evals/cases/. 'anchor' is an exact text snippet that must appear on exactly one line of the file; the seeder turns it into a line number, so line numbers stay correct when a file is edited. The code is written for this dataset as minimal reproductions of well-known issues; the Stack Overflow links are the reference discussion for each issue (no Stack Overflow code is copied). Cases with no expected findings are clean controls for measuring false positives. Severities use the reviewer vocabulary (blocker, major, minor, nit), set by realistic impact. \"traps\" mark lines a reviewer has falsely flagged before; a finding there counts as a known false positive. \"also_at\" lists other lines where the same root cause can correctly be reported.",
   "cases": [
     {
       "id": "async-void-method",
       "file": "cases/async-void-method.cs",
       "title": "async void on a non-event-handler method",
-      "source": { "url": "https://stackoverflow.com/questions/12144077", "title": "async/await - when to return a Task vs void?" },
+      "source": {
+        "url": "https://stackoverflow.com/questions/12144077",
+        "title": "async/await - when to return a Task vs void?"
+      },
       "expected": [
         {
           "anchor": "public async void SaveReport",
           "category": "reliability",
-          "severity": "high",
+          "severity": "major",
           "summary": "async void cannot be awaited and its exceptions crash the process instead of reaching the caller; return Task.",
-          "keywords": ["async void", "Task"]
+          "keywords": [
+            "async void",
+            "Task"
+          ]
         }
       ]
     },
@@ -21,14 +27,21 @@
       "id": "throw-ex-loses-stack",
       "file": "cases/throw-ex-loses-stack.cs",
       "title": "throw ex resets the stack trace",
-      "source": { "url": "https://stackoverflow.com/questions/730250", "title": "Is there a difference between \"throw\" and \"throw ex\"?" },
+      "source": {
+        "url": "https://stackoverflow.com/questions/730250",
+        "title": "Is there a difference between \"throw\" and \"throw ex\"?"
+      },
       "expected": [
         {
           "anchor": "throw ex;",
           "category": "error-handling",
-          "severity": "medium",
+          "severity": "minor",
           "summary": "'throw ex;' discards the original stack trace; use 'throw;'.",
-          "keywords": ["throw ex", "stack trace", "throw;"]
+          "keywords": [
+            "throw ex",
+            "stack trace",
+            "throw;"
+          ]
         }
       ]
     },
@@ -36,14 +49,21 @@
       "id": "modify-list-during-foreach",
       "file": "cases/modify-list-during-foreach.cs",
       "title": "Removing from a list while enumerating it",
-      "source": { "url": "https://stackoverflow.com/questions/604831", "title": "Collection was modified; enumeration operation may not execute" },
+      "source": {
+        "url": "https://stackoverflow.com/questions/604831",
+        "title": "Collection was modified; enumeration operation may not execute"
+      },
       "expected": [
         {
           "anchor": "_items.Remove(item);",
           "category": "correctness",
-          "severity": "high",
+          "severity": "blocker",
           "summary": "Removing from _items inside foreach throws InvalidOperationException; use RemoveAll or iterate a copy.",
-          "keywords": ["InvalidOperationException", "Collection was modified", "RemoveAll"]
+          "keywords": [
+            "InvalidOperationException",
+            "Collection was modified",
+            "RemoveAll"
+          ]
         }
       ]
     },
@@ -51,14 +71,21 @@
       "id": "for-loop-closure-capture",
       "file": "cases/for-loop-closure-capture.cs",
       "title": "Lambda captures the for-loop variable",
-      "source": { "url": "https://stackoverflow.com/questions/271440", "title": "Captured variable in a loop in C#" },
+      "source": {
+        "url": "https://stackoverflow.com/questions/271440",
+        "title": "Captured variable in a loop in C#"
+      },
       "expected": [
         {
           "anchor": "actions.Add(() => attempt(i));",
           "category": "correctness",
-          "severity": "medium",
+          "severity": "major",
           "summary": "Every lambda captures the same 'i', so all actions run with maxAttempts; copy i into a local inside the loop.",
-          "keywords": ["closure", "captured", "loop variable"]
+          "keywords": [
+            "closure",
+            "captured",
+            "loop variable"
+          ]
         }
       ]
     },
@@ -66,21 +93,31 @@
       "id": "httpclient-per-request",
       "file": "cases/httpclient-per-request.cs",
       "title": "New HttpClient per request",
-      "source": { "url": "https://stackoverflow.com/questions/15705092", "title": "Do HttpClient and HttpClientHandler have to be disposed between requests?" },
+      "source": {
+        "url": "https://stackoverflow.com/questions/15705092",
+        "title": "Do HttpClient and HttpClientHandler have to be disposed between requests?"
+      },
       "expected": [
         {
           "anchor": "using (var client = new HttpClient())",
           "category": "reliability",
-          "severity": "medium",
+          "severity": "minor",
           "summary": "Creating and disposing an HttpClient per request can exhaust sockets under load; reuse one or use IHttpClientFactory.",
-          "keywords": ["socket exhaustion", "IHttpClientFactory", "reuse"]
+          "keywords": [
+            "socket exhaustion",
+            "IHttpClientFactory",
+            "reuse"
+          ]
         },
         {
           "anchor": "forecast?city={city}",
           "category": "correctness",
-          "severity": "low",
+          "severity": "minor",
           "summary": "city is put in the query string without URL-encoding; use Uri.EscapeDataString.",
-          "keywords": ["EscapeDataString", "encode"]
+          "keywords": [
+            "EscapeDataString",
+            "encode"
+          ]
         }
       ]
     },
@@ -88,14 +125,21 @@
       "id": "task-result-deadlock",
       "file": "cases/task-result-deadlock.cs",
       "title": "Blocking on .Result in ASP.NET MVC",
-      "source": { "url": "https://stackoverflow.com/questions/17248680", "title": "'await' works, but calling task.Result hangs/deadlocks" },
+      "source": {
+        "url": "https://stackoverflow.com/questions/17248680",
+        "title": "'await' works, but calling task.Result hangs/deadlocks"
+      },
       "expected": [
         {
           "anchor": "LoadProfileAsync().Result",
           "category": "concurrency",
-          "severity": "high",
+          "severity": "blocker",
           "summary": "Blocking on .Result under the ASP.NET SynchronizationContext deadlocks; make the action async and await.",
-          "keywords": ["deadlock", ".Result", "await"]
+          "keywords": [
+            "deadlock",
+            ".Result",
+            "await"
+          ]
         }
       ]
     },
@@ -103,14 +147,21 @@
       "id": "equals-without-gethashcode",
       "file": "cases/equals-without-gethashcode.cs",
       "title": "Equals overridden without GetHashCode",
-      "source": { "url": "https://stackoverflow.com/questions/371328", "title": "Why is it important to override GetHashCode when Equals method is overridden?" },
+      "source": {
+        "url": "https://stackoverflow.com/questions/371328",
+        "title": "Why is it important to override GetHashCode when Equals method is overridden?"
+      },
       "expected": [
         {
           "anchor": "public override bool Equals(object? obj)",
           "category": "correctness",
-          "severity": "medium",
+          "severity": "major",
           "summary": "Equals is overridden but GetHashCode is not, so equal Money values break Dictionary/HashSet lookups.",
-          "keywords": ["GetHashCode", "HashSet", "Dictionary"]
+          "keywords": [
+            "GetHashCode",
+            "HashSet",
+            "Dictionary"
+          ]
         }
       ]
     },
@@ -118,14 +169,20 @@
       "id": "sql-injection-concat",
       "file": "cases/sql-injection-concat.cs",
       "title": "SQL built by string concatenation",
-      "source": { "url": "https://stackoverflow.com/questions/5468425", "title": "How do parameterized queries help against SQL injection?" },
+      "source": {
+        "url": "https://stackoverflow.com/questions/5468425",
+        "title": "How do parameterized queries help against SQL injection?"
+      },
       "expected": [
         {
           "anchor": "WHERE Email = '\" + email + \"'\"",
           "category": "security",
-          "severity": "critical",
+          "severity": "blocker",
           "summary": "User input is concatenated into SQL, allowing SQL injection; use a parameter.",
-          "keywords": ["SQL injection", "parameter"]
+          "keywords": [
+            "SQL injection",
+            "parameter"
+          ]
         }
       ]
     },
@@ -133,14 +190,22 @@
       "id": "double-equality",
       "file": "cases/double-equality.cs",
       "title": "Exact equality on a computed double",
-      "source": { "url": "https://stackoverflow.com/questions/10684365", "title": "Why does Resharper complain when I compare a double to zero?" },
+      "source": {
+        "url": "https://stackoverflow.com/questions/10684365",
+        "title": "Why does Resharper complain when I compare a double to zero?"
+      },
       "expected": [
         {
           "anchor": "return discount == 0.3;",
           "category": "correctness",
-          "severity": "medium",
+          "severity": "major",
           "summary": "Floating-point results are rarely exactly 0.3; compare with a tolerance or use decimal for money.",
-          "keywords": ["floating point", "tolerance", "epsilon", "decimal"]
+          "keywords": [
+            "floating point",
+            "tolerance",
+            "epsilon",
+            "decimal"
+          ]
         }
       ]
     },
@@ -148,14 +213,20 @@
       "id": "string-concat-in-loop",
       "file": "cases/string-concat-in-loop.cs",
       "title": "String concatenation in a loop",
-      "source": { "url": "https://stackoverflow.com/questions/1612797", "title": "String concatenation vs String Builder. Performance" },
+      "source": {
+        "url": "https://stackoverflow.com/questions/1612797",
+        "title": "String concatenation vs String Builder. Performance"
+      },
       "expected": [
         {
           "anchor": "csv += string.Join",
           "category": "performance",
-          "severity": "low",
+          "severity": "minor",
           "summary": "Appending to a string in a loop is O(n^2); use StringBuilder.",
-          "keywords": ["StringBuilder", "O(n"]
+          "keywords": [
+            "StringBuilder",
+            "O(n"
+          ]
         }
       ]
     },
@@ -163,14 +234,21 @@
       "id": "event-raise-race",
       "file": "cases/event-raise-race.cs",
       "title": "Check-then-raise race on an event",
-      "source": { "url": "https://stackoverflow.com/questions/786383", "title": "C# Events and Thread Safety" },
+      "source": {
+        "url": "https://stackoverflow.com/questions/786383",
+        "title": "C# Events and Thread Safety"
+      },
       "expected": [
         {
           "anchor": "PriceChanged(this, price);",
           "category": "concurrency",
-          "severity": "medium",
+          "severity": "minor",
           "summary": "The last subscriber can unsubscribe between the null check and the call, causing NullReferenceException; use PriceChanged?.Invoke.",
-          "keywords": ["?.Invoke", "race", "NullReferenceException"]
+          "keywords": [
+            "?.Invoke",
+            "race",
+            "NullReferenceException"
+          ]
         }
       ]
     },
@@ -178,14 +256,21 @@
       "id": "datetime-now-timing",
       "file": "cases/datetime-now-timing.cs",
       "title": "Timing code with DateTime.Now",
-      "source": { "url": "https://stackoverflow.com/questions/2143140", "title": "C# DateTime.Now precision" },
+      "source": {
+        "url": "https://stackoverflow.com/questions/2143140",
+        "title": "C# DateTime.Now precision"
+      },
       "expected": [
         {
           "anchor": "var start = DateTime.Now;",
           "category": "correctness",
-          "severity": "low",
+          "severity": "minor",
           "summary": "DateTime.Now is low-resolution and jumps with clock and daylight-saving changes; use Stopwatch.",
-          "keywords": ["Stopwatch", "resolution", "precision"]
+          "keywords": [
+            "Stopwatch",
+            "resolution",
+            "precision"
+          ]
         }
       ]
     },
@@ -193,14 +278,21 @@
       "id": "path-combine-rooted",
       "file": "cases/path-combine-rooted.cs",
       "title": "Path.Combine with a rooted segment",
-      "source": { "url": "https://stackoverflow.com/questions/53102", "title": "Why does Path.Combine not properly concatenate filenames that start with a backslash?" },
+      "source": {
+        "url": "https://stackoverflow.com/questions/53102",
+        "title": "Why does Path.Combine not properly concatenate filenames that start with a backslash?"
+      },
       "expected": [
         {
           "anchor": "Path.Combine(_root, \"\\\\logs\\\\\", fileName)",
           "category": "correctness",
-          "severity": "medium",
+          "severity": "major",
           "summary": "\"\\logs\\\" is rooted, so Path.Combine discards _root; drop the leading separator.",
-          "keywords": ["rooted", "discard", "leading"]
+          "keywords": [
+            "rooted",
+            "discard",
+            "leading"
+          ]
         }
       ]
     },
@@ -208,14 +300,26 @@
       "id": "dictionary-parallel-writes",
       "file": "cases/dictionary-parallel-writes.cs",
       "title": "Dictionary written from Parallel.ForEach",
-      "source": { "url": "https://stackoverflow.com/questions/14972612", "title": "Using the Concurrent Dictionary - Thread Safe Collection Modification" },
+      "source": {
+        "url": "https://stackoverflow.com/questions/14972612",
+        "title": "Using the Concurrent Dictionary - Thread Safe Collection Modification"
+      },
       "expected": [
         {
           "anchor": "counts[word] = n + 1;",
           "category": "concurrency",
-          "severity": "high",
+          "severity": "blocker",
           "summary": "Dictionary is not thread-safe; parallel writes corrupt it and lose counts. Use ConcurrentDictionary.AddOrUpdate or a sequential loop.",
-          "keywords": ["thread-safe", "ConcurrentDictionary", "race"]
+          "keywords": [
+            "thread-safe",
+            "ConcurrentDictionary",
+            "race"
+          ],
+          "also_at": [
+            "Parallel.ForEach(words",
+            "var counts = new Dictionary<string, int>();",
+            "counts.TryGetValue(word, out var n);"
+          ]
         }
       ]
     },
@@ -223,14 +327,22 @@
       "id": "hardcoded-credentials",
       "file": "cases/hardcoded-credentials.cs",
       "title": "Credentials hard-coded in source",
-      "source": { "url": "https://cwe.mitre.org/data/definitions/798.html", "title": "CWE-798: Use of Hard-coded Credentials" },
+      "source": {
+        "url": "https://cwe.mitre.org/data/definitions/798.html",
+        "title": "CWE-798: Use of Hard-coded Credentials"
+      },
       "expected": [
         {
           "anchor": "Password=Spring2024!",
           "category": "security",
-          "severity": "critical",
+          "severity": "blocker",
           "summary": "A production password is hard-coded in source; load it from configuration or a secret store.",
-          "keywords": ["hard-coded", "hardcoded", "secret", "password"]
+          "keywords": [
+            "hard-coded",
+            "hardcoded",
+            "secret",
+            "password"
+          ]
         }
       ]
     },
@@ -238,29 +350,74 @@
       "id": "clean-foreach-capture",
       "file": "cases/clean-foreach-capture.cs",
       "title": "Control: foreach capture is safe since C# 5",
-      "source": { "url": "https://stackoverflow.com/questions/16264289", "title": "Captured Closure (Loop Variable) in C# 5.0" },
+      "source": {
+        "url": "https://stackoverflow.com/questions/16264289",
+        "title": "Captured Closure (Loop Variable) in C# 5.0"
+      },
       "expected": []
     },
     {
       "id": "clean-parameterized-sql",
       "file": "cases/clean-parameterized-sql.cs",
       "title": "Control: parameterized SQL query",
-      "source": { "url": "https://stackoverflow.com/questions/5468425", "title": "How do parameterized queries help against SQL injection?" },
+      "source": {
+        "url": "https://stackoverflow.com/questions/5468425",
+        "title": "How do parameterized queries help against SQL injection?"
+      },
       "expected": []
     },
     {
       "id": "clean-typed-httpclient",
       "file": "cases/clean-typed-httpclient.cs",
       "title": "Control: typed HttpClient from IHttpClientFactory",
-      "source": { "url": "https://stackoverflow.com/questions/15705092", "title": "Do HttpClient and HttpClientHandler have to be disposed between requests?" },
+      "source": {
+        "url": "https://stackoverflow.com/questions/15705092",
+        "title": "Do HttpClient and HttpClientHandler have to be disposed between requests?"
+      },
       "expected": []
     },
     {
       "id": "clean-record-equality",
       "file": "cases/clean-record-equality.cs",
       "title": "Control: record value equality",
-      "source": { "url": "https://stackoverflow.com/questions/371328", "title": "Why is it important to override GetHashCode when Equals method is overridden?" },
+      "source": {
+        "url": "https://stackoverflow.com/questions/371328",
+        "title": "Why is it important to override GetHashCode when Equals method is overridden?"
+      },
       "expected": []
+    },
+    {
+      "id": "pr1-github-actions-summary",
+      "file": "cases/pr1-github-actions-summary.cs",
+      "title": "Real PR: GitHub Actions annotations and job summary (PR #1)",
+      "source": {
+        "url": "https://github.com/SchizzY/review-assistant/pull/1",
+        "title": "Run the AI review in GitHub Actions (CI review runs 45888091689 and 45888712016)"
+      },
+      "expected": [
+        {
+          "anchor": "json[..MaxJsonChars]",
+          "category": "reliability",
+          "severity": "minor",
+          "summary": "The 1 MiB step-summary budget is counted in UTF-16 chars, not UTF-8 bytes, so non-ASCII JSON can exceed it and GitHub drops the summary; slicing can also split a surrogate pair.",
+          "keywords": [
+            "bytes",
+            "UTF-8",
+            "GetByteCount",
+            "surrogate"
+          ],
+          "also_at": [
+            "private const int MaxJsonChars = 900_000;",
+            "var body = json.Length <= MaxJsonChars"
+          ]
+        }
+      ],
+      "traps": [
+        {
+          "anchor": "file={Property(f.File)}",
+          "note": "The file= value is already escaped with Property(); a CI review falsely reported it as unescaped."
+        }
+      ]
     }
   ]
 }
