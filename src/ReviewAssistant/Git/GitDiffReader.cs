@@ -39,6 +39,7 @@ public static class GitDiffReader
             "-c", "core.quotePath=false",   // keep non-ASCII file names readable
             "diff",
             "--no-color", "--no-ext-diff",  // plain output, ignore any user-configured diff tools
+            "--no-textconv",                // never run text converters named in the (untrusted) repo's .gitattributes
             "--find-renames",
             "--unified=3",                  // 3 lines of context around each change
             "--end-of-options", baseline,   // the baseline can never be mistaken for an option
