@@ -263,3 +263,8 @@ Have the json have a dropdown there as well. So we don't always download a .zip 
 ## 2026-11-26 22:09:18
 
 Okay seems codex review kicked off but it had a rather good bit of feedback.
+
+## 2026-11-26 22:27:15
+
+Our JSON seems like quite a lot considering the minimal change that would need to take place.
+[Attached image. It is on disk at C:\Users\cahil\.bb\thread-storage\thr_78z2tra7t9\Attachments\image-1795724819523-hqtdds.png — use the Read tool to view it.]
