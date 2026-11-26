@@ -294,3 +294,19 @@ Let's merge it in, then let's use this as data against our evals to see if we ca
 ## 2026-11-26 23:49:51
 
 Please yes.
+
+## 2026-11-26 23:52:55
+
+<task-notification>
+<task-id>b0wnh2r1l</task-id>
+<tool-use-id>toolu_01W1Gkdquw74m7UebEQ6e3d6</tool-use-id>
+<output-file>C:\Users\cahil\AppData\Local\Temp\claude\6910c55e4fd19951\c6a85a19-84bf-4864-9dd1-e45723833e31\tasks\b0wnh2r1l.output</output-file>
+<status>completed</status>
+<summary>Background command "Wait for the PR #2 review run" completed (exit code 0)</summary>
+</task-notification>
+
+## 2026-11-26 23:58:50
+
+Please, this is good changes. We need to enhance evals. 
+> 1. **Fix the two real ones on PR #2:** clamp the parallelism setting to at least 1, and switch `Except()` to compare findings by reference. Both are small.
+> 2. **Turn the false positive into a new eval case** with a trap on the re-seed line. It's exactly the held-out data v4 needs, because v4 has never seen it. If v4 avoids it, that's real evidence it generalises.

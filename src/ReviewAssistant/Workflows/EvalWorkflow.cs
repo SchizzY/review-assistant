@@ -19,7 +19,8 @@ namespace ReviewAssistant.Workflows;
 /// </summary>
 public sealed class EvalWorkflow(IConfiguration config, IEnumerable<IReviewTool> tools, Tracer tracer) : IWorkflow
 {
-    private int MaxParallelCases => config.GetValue("Eval:MaxParallelCases", 4);
+    /// <summary>At least 1: a semaphore of 0 would never let a case start, and the run would hang.</summary>
+    private int MaxParallelCases => Math.Max(1, config.GetValue("Eval:MaxParallelCases", 4));
 
     public async Task<int> RunAsync(CancellationToken cancellationToken)
     {

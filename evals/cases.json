@@ -418,6 +418,69 @@
           "note": "The file= value is already escaped with Property(); a CI review falsely reported it as unescaped."
         }
       ]
+    },
+    {
+      "id": "pr2-eval-workflow",
+      "file": "cases/pr2-eval-workflow.cs",
+      "title": "Real PR: eval workflow (PR #2), held out from v4 tuning",
+      "source": {
+        "url": "https://github.com/SchizzY/review-assistant/pull/2",
+        "title": "Eval harness, and claude_basic v4 (CI review run 45900841331, reviewed with v3)"
+      },
+      "expected": [
+        {
+          "anchor": "private int MaxParallelCases => config.GetValue(\"Eval:MaxParallelCases\", 4);",
+          "also_at": [
+            "using var gate = new SemaphoreSlim(MaxParallelCases);"
+          ],
+          "category": "reliability",
+          "severity": "minor",
+          "summary": "Eval:MaxParallelCases of 0 creates SemaphoreSlim(0), so no case ever starts and the run hangs (negative throws); clamp to at least 1.",
+          "keywords": [
+            "SemaphoreSlim",
+            "hang",
+            "zero",
+            "clamp"
+          ]
+        }
+      ],
+      "traps": [
+        {
+          "anchor": "EvalSeeder.Seed(evalsDir);",
+          "note": "Re-seeding only rebuilds the dataset tables; run history tables are CREATE IF NOT EXISTS and survive. CI flagged it as wiping history (inferred, schema.sql not visible)."
+        },
+        {
+          "anchor": "var lines = rc.Code.TrimEnd(",
+          "note": "Added after held-out runs (v3 and v4 both raised it): ResolvedCase.Code is already normalised with ReplaceLineEndings, so there is no trailing carriage return."
+        },
+        {
+          "anchor": "var outcomes = await tool.ReviewAsync(AsDiffPart(rc), cancellationToken);",
+          "note": "Added after held-out runs (v3 and v4 both raised it): review tools hold no mutable state and the tracer locks, so concurrent calls are safe."
+        }
+      ]
+    },
+    {
+      "id": "pr2-eval-scorer",
+      "file": "cases/pr2-eval-scorer.cs",
+      "title": "Real PR: eval scorer (PR #2), held out from v4 tuning",
+      "source": {
+        "url": "https://github.com/SchizzY/review-assistant/pull/2",
+        "title": "Eval harness, and claude_basic v4 (CI review run 45900841331, reviewed with v3)"
+      },
+      "expected": [
+        {
+          "anchor": "var rest = unused.Except(trapHits).ToList();",
+          "category": "correctness",
+          "severity": "minor",
+          "summary": "ReviewFinding is a record with value equality and Except() is a set operation, so identical duplicate findings collapse and false positives/extras are undercounted.",
+          "keywords": [
+            "Except",
+            "distinct",
+            "duplicate",
+            "value equality"
+          ]
+        }
+      ]
     }
   ]
 }

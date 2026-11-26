@@ -56,7 +56,10 @@ public static class EvalScorer
         var trapHits = unused.Where(f => rc.Traps.Any(t => Math.Abs(f.Line - t.Line) <= 1)).ToList();
         foreach (var f in trapHits) notes.Add($"known false positive at line {f.Line}: {f.Title}");
 
-        var rest = unused.Except(trapHits).ToList();
+        // Filter by reference, not Except(): findings are records with value equality, and Except() is a set
+        // operation, so two identical findings would collapse into one and undercount false positives/extras.
+        var trapSet = trapHits.ToHashSet(ReferenceEqualityComparer.Instance);
+        var rest = unused.Where(f => !trapSet.Contains(f)).ToList();
         if (rc.IsClean)
         {
             foreach (var f in rest) notes.Add($"false positive on clean control, line {f.Line} ({f.Severity}): {f.Title}");
