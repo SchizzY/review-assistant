@@ -1,0 +1,266 @@
+{
+  "version": 1,
+  "notes": "Golden eval set for the review assistant. Each case is one C# file under evals/cases/. 'anchor' is an exact text snippet that must appear on exactly one line of the file; the seeder turns it into a line number, so line numbers stay correct when a file is edited. The code is written for this dataset as minimal reproductions of well-known issues; the Stack Overflow links are the reference discussion for each issue (no Stack Overflow code is copied). Cases with no expected findings are clean controls for measuring false positives.",
+  "cases": [
+    {
+      "id": "async-void-method",
+      "file": "cases/async-void-method.cs",
+      "title": "async void on a non-event-handler method",
+      "source": { "url": "https://stackoverflow.com/questions/12144077", "title": "async/await - when to return a Task vs void?" },
+      "expected": [
+        {
+          "anchor": "public async void SaveReport",
+          "category": "reliability",
+          "severity": "high",
+          "summary": "async void cannot be awaited and its exceptions crash the process instead of reaching the caller; return Task.",
+          "keywords": ["async void", "Task"]
+        }
+      ]
+    },
+    {
+      "id": "throw-ex-loses-stack",
+      "file": "cases/throw-ex-loses-stack.cs",
+      "title": "throw ex resets the stack trace",
+      "source": { "url": "https://stackoverflow.com/questions/730250", "title": "Is there a difference between \"throw\" and \"throw ex\"?" },
+      "expected": [
+        {
+          "anchor": "throw ex;",
+          "category": "error-handling",
+          "severity": "medium",
+          "summary": "'throw ex;' discards the original stack trace; use 'throw;'.",
+          "keywords": ["throw ex", "stack trace", "throw;"]
+        }
+      ]
+    },
+    {
+      "id": "modify-list-during-foreach",
+      "file": "cases/modify-list-during-foreach.cs",
+      "title": "Removing from a list while enumerating it",
+      "source": { "url": "https://stackoverflow.com/questions/604831", "title": "Collection was modified; enumeration operation may not execute" },
+      "expected": [
+        {
+          "anchor": "_items.Remove(item);",
+          "category": "correctness",
+          "severity": "high",
+          "summary": "Removing from _items inside foreach throws InvalidOperationException; use RemoveAll or iterate a copy.",
+          "keywords": ["InvalidOperationException", "Collection was modified", "RemoveAll"]
+        }
+      ]
+    },
+    {
+      "id": "for-loop-closure-capture",
+      "file": "cases/for-loop-closure-capture.cs",
+      "title": "Lambda captures the for-loop variable",
+      "source": { "url": "https://stackoverflow.com/questions/271440", "title": "Captured variable in a loop in C#" },
+      "expected": [
+        {
+          "anchor": "actions.Add(() => attempt(i));",
+          "category": "correctness",
+          "severity": "medium",
+          "summary": "Every lambda captures the same 'i', so all actions run with maxAttempts; copy i into a local inside the loop.",
+          "keywords": ["closure", "captured", "loop variable"]
+        }
+      ]
+    },
+    {
+      "id": "httpclient-per-request",
+      "file": "cases/httpclient-per-request.cs",
+      "title": "New HttpClient per request",
+      "source": { "url": "https://stackoverflow.com/questions/15705092", "title": "Do HttpClient and HttpClientHandler have to be disposed between requests?" },
+      "expected": [
+        {
+          "anchor": "using (var client = new HttpClient())",
+          "category": "reliability",
+          "severity": "medium",
+          "summary": "Creating and disposing an HttpClient per request can exhaust sockets under load; reuse one or use IHttpClientFactory.",
+          "keywords": ["socket exhaustion", "IHttpClientFactory", "reuse"]
+        },
+        {
+          "anchor": "forecast?city={city}",
+          "category": "correctness",
+          "severity": "low",
+          "summary": "city is put in the query string without URL-encoding; use Uri.EscapeDataString.",
+          "keywords": ["EscapeDataString", "encode"]
+        }
+      ]
+    },
+    {
+      "id": "task-result-deadlock",
+      "file": "cases/task-result-deadlock.cs",
+      "title": "Blocking on .Result in ASP.NET MVC",
+      "source": { "url": "https://stackoverflow.com/questions/17248680", "title": "'await' works, but calling task.Result hangs/deadlocks" },
+      "expected": [
+        {
+          "anchor": "LoadProfileAsync().Result",
+          "category": "concurrency",
+          "severity": "high",
+          "summary": "Blocking on .Result under the ASP.NET SynchronizationContext deadlocks; make the action async and await.",
+          "keywords": ["deadlock", ".Result", "await"]
+        }
+      ]
+    },
+    {
+      "id": "equals-without-gethashcode",
+      "file": "cases/equals-without-gethashcode.cs",
+      "title": "Equals overridden without GetHashCode",
+      "source": { "url": "https://stackoverflow.com/questions/371328", "title": "Why is it important to override GetHashCode when Equals method is overridden?" },
+      "expected": [
+        {
+          "anchor": "public override bool Equals(object? obj)",
+          "category": "correctness",
+          "severity": "medium",
+          "summary": "Equals is overridden but GetHashCode is not, so equal Money values break Dictionary/HashSet lookups.",
+          "keywords": ["GetHashCode", "HashSet", "Dictionary"]
+        }
+      ]
+    },
+    {
+      "id": "sql-injection-concat",
+      "file": "cases/sql-injection-concat.cs",
+      "title": "SQL built by string concatenation",
+      "source": { "url": "https://stackoverflow.com/questions/5468425", "title": "How do parameterized queries help against SQL injection?" },
+      "expected": [
+        {
+          "anchor": "WHERE Email = '\" + email + \"'\"",
+          "category": "security",
+          "severity": "critical",
+          "summary": "User input is concatenated into SQL, allowing SQL injection; use a parameter.",
+          "keywords": ["SQL injection", "parameter"]
+        }
+      ]
+    },
+    {
+      "id": "double-equality",
+      "file": "cases/double-equality.cs",
+      "title": "Exact equality on a computed double",
+      "source": { "url": "https://stackoverflow.com/questions/10684365", "title": "Why does Resharper complain when I compare a double to zero?" },
+      "expected": [
+        {
+          "anchor": "return discount == 0.3;",
+          "category": "correctness",
+          "severity": "medium",
+          "summary": "Floating-point results are rarely exactly 0.3; compare with a tolerance or use decimal for money.",
+          "keywords": ["floating point", "tolerance", "epsilon", "decimal"]
+        }
+      ]
+    },
+    {
+      "id": "string-concat-in-loop",
+      "file": "cases/string-concat-in-loop.cs",
+      "title": "String concatenation in a loop",
+      "source": { "url": "https://stackoverflow.com/questions/1612797", "title": "String concatenation vs String Builder. Performance" },
+      "expected": [
+        {
+          "anchor": "csv += string.Join",
+          "category": "performance",
+          "severity": "low",
+          "summary": "Appending to a string in a loop is O(n^2); use StringBuilder.",
+          "keywords": ["StringBuilder", "O(n"]
+        }
+      ]
+    },
+    {
+      "id": "event-raise-race",
+      "file": "cases/event-raise-race.cs",
+      "title": "Check-then-raise race on an event",
+      "source": { "url": "https://stackoverflow.com/questions/786383", "title": "C# Events and Thread Safety" },
+      "expected": [
+        {
+          "anchor": "PriceChanged(this, price);",
+          "category": "concurrency",
+          "severity": "medium",
+          "summary": "The last subscriber can unsubscribe between the null check and the call, causing NullReferenceException; use PriceChanged?.Invoke.",
+          "keywords": ["?.Invoke", "race", "NullReferenceException"]
+        }
+      ]
+    },
+    {
+      "id": "datetime-now-timing",
+      "file": "cases/datetime-now-timing.cs",
+      "title": "Timing code with DateTime.Now",
+      "source": { "url": "https://stackoverflow.com/questions/2143140", "title": "C# DateTime.Now precision" },
+      "expected": [
+        {
+          "anchor": "var start = DateTime.Now;",
+          "category": "correctness",
+          "severity": "low",
+          "summary": "DateTime.Now is low-resolution and jumps with clock and daylight-saving changes; use Stopwatch.",
+          "keywords": ["Stopwatch", "resolution", "precision"]
+        }
+      ]
+    },
+    {
+      "id": "path-combine-rooted",
+      "file": "cases/path-combine-rooted.cs",
+      "title": "Path.Combine with a rooted segment",
+      "source": { "url": "https://stackoverflow.com/questions/53102", "title": "Why does Path.Combine not properly concatenate filenames that start with a backslash?" },
+      "expected": [
+        {
+          "anchor": "Path.Combine(_root, \"\\\\logs\\\\\", fileName)",
+          "category": "correctness",
+          "severity": "medium",
+          "summary": "\"\\logs\\\" is rooted, so Path.Combine discards _root; drop the leading separator.",
+          "keywords": ["rooted", "discard", "leading"]
+        }
+      ]
+    },
+    {
+      "id": "dictionary-parallel-writes",
+      "file": "cases/dictionary-parallel-writes.cs",
+      "title": "Dictionary written from Parallel.ForEach",
+      "source": { "url": "https://stackoverflow.com/questions/14972612", "title": "Using the Concurrent Dictionary - Thread Safe Collection Modification" },
+      "expected": [
+        {
+          "anchor": "counts[word] = n + 1;",
+          "category": "concurrency",
+          "severity": "high",
+          "summary": "Dictionary is not thread-safe; parallel writes corrupt it and lose counts. Use ConcurrentDictionary.AddOrUpdate or a sequential loop.",
+          "keywords": ["thread-safe", "ConcurrentDictionary", "race"]
+        }
+      ]
+    },
+    {
+      "id": "hardcoded-credentials",
+      "file": "cases/hardcoded-credentials.cs",
+      "title": "Credentials hard-coded in source",
+      "source": { "url": "https://cwe.mitre.org/data/definitions/798.html", "title": "CWE-798: Use of Hard-coded Credentials" },
+      "expected": [
+        {
+          "anchor": "Password=Spring2024!",
+          "category": "security",
+          "severity": "critical",
+          "summary": "A production password is hard-coded in source; load it from configuration or a secret store.",
+          "keywords": ["hard-coded", "hardcoded", "secret", "password"]
+        }
+      ]
+    },
+    {
+      "id": "clean-foreach-capture",
+      "file": "cases/clean-foreach-capture.cs",
+      "title": "Control: foreach capture is safe since C# 5",
+      "source": { "url": "https://stackoverflow.com/questions/16264289", "title": "Captured Closure (Loop Variable) in C# 5.0" },
+      "expected": []
+    },
+    {
+      "id": "clean-parameterized-sql",
+      "file": "cases/clean-parameterized-sql.cs",
+      "title": "Control: parameterized SQL query",
+      "source": { "url": "https://stackoverflow.com/questions/5468425", "title": "How do parameterized queries help against SQL injection?" },
+      "expected": []
+    },
+    {
+      "id": "clean-typed-httpclient",
+      "file": "cases/clean-typed-httpclient.cs",
+      "title": "Control: typed HttpClient from IHttpClientFactory",
+      "source": { "url": "https://stackoverflow.com/questions/15705092", "title": "Do HttpClient and HttpClientHandler have to be disposed between requests?" },
+      "expected": []
+    },
+    {
+      "id": "clean-record-equality",
+      "file": "cases/clean-record-equality.cs",
+      "title": "Control: record value equality",
+      "source": { "url": "https://stackoverflow.com/questions/371328", "title": "Why is it important to override GetHashCode when Equals method is overridden?" },
+      "expected": []
+    }
+  ]
+}
