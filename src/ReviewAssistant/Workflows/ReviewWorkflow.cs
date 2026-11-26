@@ -53,7 +53,7 @@ public sealed class ReviewWorkflow(
         ChangeSet diff;
         using (var git = tracer.Start("git", $"diff {target.Baseline}"))
         {
-            diff = await GitDiffReader.ReadAsync(target.Repo, target.Baseline, cancellationToken);
+            diff = await GitDiffReader.ReadAsync(target.Repo, target.Baseline, target.Exclude, cancellationToken);
             git.Set("files", diff.Files.Count);
             git.Set("chars", DiffFormatter.Size(diff));
         }

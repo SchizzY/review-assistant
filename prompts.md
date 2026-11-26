@@ -310,3 +310,21 @@ Please yes.
 Please, this is good changes. We need to enhance evals. 
 > 1. **Fix the two real ones on PR #2:** clamp the parallelism setting to at least 1, and switch `Except()` to compare findings by reference. Both are small.
 > 2. **Turn the false positive into a new eval case** with a trap on the re-seed line. It's exactly the held-out data v4 needs, because v4 has never seen it. If v4 avoids it, that's real evidence it generalises.
+
+## 2026-11-27 00:10:37
+
+<task-notification>
+<task-id>b3ve6xibe</task-id>
+<tool-use-id>toolu_01Hj18L7ebRycKYtPif6Epwc</tool-use-id>
+<output-file>C:\Users\cahil\AppData\Local\Temp\claude\6910c55e4fd19951\c6a85a19-84bf-4864-9dd1-e45723833e31\tasks\b3ve6xibe.output</output-file>
+<status>completed</status>
+<summary>Background command "Wait for the PR #2 re-review run" completed (exit code 0)</summary>
+</task-notification>
+
+## 2026-11-27 00:16:33
+
+Please do so. Also please check if we're covered on each point here please. 
+
+file:///C:/Users/cahil/Downloads/AI_Specialist_Assignment.pdf
+
+If not let me know which we're not on and I'll plan the next steps forward.

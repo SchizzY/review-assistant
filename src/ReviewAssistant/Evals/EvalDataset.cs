@@ -38,6 +38,11 @@ public static class EvalDataset
         var manifest = JsonSerializer.Deserialize<EvalManifest>(File.ReadAllText(manifestPath), JsonOptions)
             ?? throw new InvalidOperationException($"{manifestPath} is empty.");
 
+        if (manifest.Cases is null or { Count: 0 })
+        {
+            throw new InvalidOperationException($"{manifestPath} has no \"cases\".");
+        }
+
         var duplicate = manifest.Cases.GroupBy(c => c.Id).FirstOrDefault(g => g.Count() > 1);
         if (duplicate is not null)
         {

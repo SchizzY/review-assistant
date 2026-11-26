@@ -456,6 +456,10 @@
         {
           "anchor": "var outcomes = await tool.ReviewAsync(AsDiffPart(rc), cancellationToken);",
           "note": "Added after held-out runs (v3 and v4 both raised it): review tools hold no mutable state and the tracer locks, so concurrent calls are safe."
+        },
+        {
+          "anchor": "Record(evalsDir, summary, scores);",
+          "note": "CI re-review (run 45902866561, v3) said the run is recorded before the report files are written; the two File.WriteAllText calls are on the lines just above."
         }
       ]
     },

@@ -14,7 +14,9 @@ public static class GitDiffReader
     /// limited to *.cs files. New files are only included once they are tracked (git add).
     /// </summary>
     /// <param name="baseline">Any git revision: HEAD, main, origin/main, a tag or a commit SHA.</param>
-    public static async Task<ChangeSet> ReadAsync(string repoPath, string baseline, CancellationToken cancellationToken)
+    /// <param name="exclude">Glob patterns of paths to leave out (e.g. test fixtures with deliberate bugs).</param>
+    public static async Task<ChangeSet> ReadAsync(
+        string repoPath, string baseline, IReadOnlyList<string> exclude, CancellationToken cancellationToken)
     {
         var repo = Path.GetFullPath(repoPath);
         if (!Directory.Exists(repo))
@@ -35,7 +37,16 @@ public static class GitDiffReader
                 $"Baseline '{baseline}' is not a commit in '{repo}'. Use a branch, tag, SHA or HEAD~N (try: git log --oneline).");
         }
 
-        var diff = await RunGitAsync(repo, cancellationToken,
+        // Pathspecs: every *.cs file, minus the excluded globs (git's ":(exclude,glob)" pathspec magic).
+        // Patterns come from config, never from the reviewed repo; one starting with ':' would be read as magic, so refuse it.
+        if (exclude.FirstOrDefault(p => p.StartsWith(':')) is { } bad)
+        {
+            throw new InvalidOperationException($"Review:Exclude pattern '{bad}' must not start with ':'.");
+        }
+        string[] pathspecs = ["*.cs", .. exclude.Select(p => ":(exclude,glob)" + p)];
+
+        string[] args =
+        [
             "-c", "core.quotePath=false",   // keep non-ASCII file names readable
             "diff",
             "--no-color", "--no-ext-diff",  // plain output, ignore any user-configured diff tools
@@ -43,7 +54,9 @@ public static class GitDiffReader
             "--find-renames",
             "--unified=3",                  // 3 lines of context around each change
             "--end-of-options", baseline,   // the baseline can never be mistaken for an option
-            "--", "*.cs");
+            "--", .. pathspecs,
+        ];
+        var diff = await RunGitAsync(repo, cancellationToken, args);
 
         return new ChangeSet(repo, baseline, baselineCommit, UnifiedDiffParser.Parse(diff));
     }

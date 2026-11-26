@@ -12,7 +12,7 @@ public sealed class DiffWorkflow(IConfiguration config) : IWorkflow
     public async Task<int> RunAsync(CancellationToken cancellationToken)
     {
         var target = ReviewTarget.FromConfig(config);
-        var changes = await GitDiffReader.ReadAsync(target.Repo, target.Baseline, cancellationToken);
+        var changes = await GitDiffReader.ReadAsync(target.Repo, target.Baseline, target.Exclude, cancellationToken);
 
         Console.WriteLine($"Repo: {changes.RepoPath}");
         Console.WriteLine($"Base: {changes.Baseline}");

@@ -53,6 +53,8 @@ public static class EvalScorer
             else notes.Add($"line {line}: severity {hit.Severity}, expected {expected.Severity}");
         }
 
+        // Traps use a tighter window (±1) than expected findings (±LineTolerance) on purpose: a trap marks one known
+        // false-positive line, and a wider window could swallow a real finding a couple of lines away.
         var trapHits = unused.Where(f => rc.Traps.Any(t => Math.Abs(f.Line - t.Line) <= 1)).ToList();
         foreach (var f in trapHits) notes.Add($"known false positive at line {f.Line}: {f.Title}");
 
