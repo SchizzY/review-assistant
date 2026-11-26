@@ -332,3 +332,47 @@ If not let me know which we're not on and I'll plan the next steps forward.
 ## 2026-11-27 00:20:33
 
 CI fail
+
+## 2026-11-27 00:23:28
+
+> `anthropic/claude-haiku-5.5`
+
+We can update the appsetting and run a review with this once to prove it works. 
+
+Mind mocking a provider please.
+
+I'll do the read me and solutions later as I'll do the writing for it as it's my thoughts etc.
+
+
+> ** Sample C# project / how to point the tool at one**
+
+Mind need to clarify sample C# project. Shall we create a dummy here for us to run this against it for a code review? 
+
+
+> **Enable/disable providers**
+
+Simple enough - let's make it simpler. 
+
+
+> **Short runtime, fast feedback**
+
+Let's make a faster runtime if need be. 
+
+
+> **Copilot provider**
+
+Framework selected hosts copilot.
+
+## 2026-11-27 00:24:57
+
+Can merge PR 2 then make the changes.
+
+## 2026-11-27 00:25:57
+
+<task-notification>
+<task-id>bmo39ldt9</task-id>
+<tool-use-id>toolu_01JQZi7pzusBNLnuVKZwBQgm</tool-use-id>
+<output-file>C:\Users\cahil\AppData\Local\Temp\claude\6910c55e4fd19951\c6a85a19-84bf-4864-9dd1-e45723833e31\tasks\bmo39ldt9.output</output-file>
+<status>completed</status>
+<summary>Background command "Wait for the main review run after merging PR #2" completed (exit code 0)</summary>
+</task-notification>

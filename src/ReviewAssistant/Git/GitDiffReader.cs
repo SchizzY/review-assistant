@@ -61,7 +61,8 @@ public static class GitDiffReader
         return new ChangeSet(repo, baseline, baselineCommit, UnifiedDiffParser.Parse(diff));
     }
 
-    private static async Task<string> RunGitAsync(string repo, CancellationToken cancellationToken, params string[] args)
+    /// <summary>Runs git in <paramref name="repo"/> without a shell and returns stdout; throws with stderr on failure.</summary>
+    internal static async Task<string> RunGitAsync(string repo, CancellationToken cancellationToken, params string[] args)
     {
         var start = new ProcessStartInfo("git")
         {

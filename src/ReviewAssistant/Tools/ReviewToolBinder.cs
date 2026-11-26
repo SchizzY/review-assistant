@@ -54,6 +54,15 @@ public sealed class ReviewToolBinder(IReadOnlyList<DiffPart> parts, int maxParal
             name: tool.Name,
             description: tool.Description))];
 
+    /// <summary>
+    /// Fallback when the lead agent fails (e.g. the provider rejects it): run every tool on every part it hasn't
+    /// reviewed yet, directly, so the run still ends with the reviewers' findings (uncurated).
+    /// </summary>
+    public async Task ReviewRemainingAsync(IEnumerable<IReviewTool> tools, CancellationToken cancellationToken) =>
+        await Task.WhenAll(tools.SelectMany(tool => Enumerable.Range(1, parts.Count)
+            .Where(part => !_calls.ContainsKey((tool.Name, part)))
+            .Select(part => CallAsync(tool, part, cancellationToken))));
+
     private async Task<string> CallAsync(IReviewTool tool, int part, CancellationToken cancellationToken)
     {
         using var span = tracer.Start("tool", $"{tool.Name}(part={part})");

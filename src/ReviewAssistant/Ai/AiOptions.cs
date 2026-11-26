@@ -9,11 +9,20 @@ public sealed class AiOptions
 
     /// <summary>Every model that should review the code. Two or more gives a cross-checked review.</summary>
     public List<ReviewerOptions> Reviewers { get; init; } = [];
+
+    /// <summary>
+    /// Optional: switch every enabled reviewer to this provider without editing the list,
+    /// e.g. Ai__Provider=Mock for an offline demo or a CI run without a key.
+    /// </summary>
+    public ProviderKind? Provider { get; init; }
 }
 
-/// <summary>One reviewer = one provider + one model.</summary>
-public sealed class ReviewerOptions
+/// <summary>One reviewer = one provider + one model. A record, so a copy with another provider is one `with`.</summary>
+public sealed record ReviewerOptions
 {
+    /// <summary>Turn a reviewer off without deleting it: "Enabled": false, or Ai__Reviewers__0__Enabled=false.</summary>
+    public bool Enabled { get; init; } = true;
+
     /// <summary>Friendly label shown in output, e.g. "claude" or "gpt".</summary>
     public string Name { get; init; } = "";
 
@@ -45,4 +54,6 @@ public enum ProviderKind
     OpenRouter,
     Anthropic,
     GitHubModels,
+    /// <summary>Offline and deterministic: no key, no network, no cost. See MockChatClient.</summary>
+    Mock,
 }
