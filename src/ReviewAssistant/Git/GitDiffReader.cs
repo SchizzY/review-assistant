@@ -24,9 +24,10 @@ public static class GitDiffReader
 
         // Fail early with a clear message if this isn't a repo or the baseline doesn't exist.
         await RunGitAsync(repo, cancellationToken, "rev-parse", "--is-inside-work-tree");
+        string baselineCommit;
         try
         {
-            await RunGitAsync(repo, cancellationToken, "rev-parse", "--verify", "--quiet", "--end-of-options", baseline + "^{commit}");
+            baselineCommit = (await RunGitAsync(repo, cancellationToken, "rev-parse", "--verify", "--quiet", "--end-of-options", baseline + "^{commit}")).Trim();
         }
         catch (InvalidOperationException)
         {
@@ -43,7 +44,7 @@ public static class GitDiffReader
             "--end-of-options", baseline,   // the baseline can never be mistaken for an option
             "--", "*.cs");
 
-        return new ChangeSet(repo, baseline, UnifiedDiffParser.Parse(diff));
+        return new ChangeSet(repo, baseline, baselineCommit, UnifiedDiffParser.Parse(diff));
     }
 
     private static async Task<string> RunGitAsync(string repo, CancellationToken cancellationToken, params string[] args)

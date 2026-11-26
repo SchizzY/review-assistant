@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using ReviewAssistant.Ai;
+using ReviewAssistant.Tracing;
 using ReviewAssistant.Workflows;
 
 // Load .env (searching up from the current folder) into environment variables, like python-dotenv.
@@ -17,6 +18,7 @@ var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
     ContentRootPath = AppContext.BaseDirectory,
 });
 builder.Configuration.AddUserSecrets<Program>(optional: true);
+builder.Services.AddSingleton<Tracer>();   // one trace per run, see Tracing/
 builder.Services.AddReviewers(builder.Configuration);
 builder.Services.AddWorkflows();
 
@@ -36,5 +38,17 @@ catch (InvalidOperationException ex)
 {
     // Expected problems (missing key, no reviewers, bad repo or baseline) get a clean message instead of a stack trace.
     Console.Error.WriteLine($"Error: {ex.Message}");
+    return 1;
+}
+catch (System.ClientModel.ClientResultException ex)
+{
+    // Provider rejected the call (bad key, unknown model, rate limit, outage).
+    Console.Error.WriteLine($"Provider error (HTTP {ex.Status}): {ex.Message}");
+    return 1;
+}
+catch (Exception ex) when (ex is not OperationCanceledException)
+{
+    // Anything unexpected: one line here, full details in the trace printed above.
+    Console.Error.WriteLine($"Unexpected error: {ex.GetType().Name}: {ex.Message}");
     return 1;
 }

@@ -1,12 +1,14 @@
-using System.ComponentModel;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
+using ReviewAssistant.Prompts;
+using ReviewAssistant.Tools;
 
 namespace ReviewAssistant.Workflows;
 
 /// <summary>
 /// THE place to register workflows and the tools models may call.
 /// Like including routers in a FastAPI app: add a line here, and the rest of the app picks it up.
+/// Tool implementations live in the Tools/ folder.
 /// </summary>
 public static class WorkflowRegistry
 {
@@ -17,15 +19,18 @@ public static class WorkflowRegistry
         services.AddWorkflow<SmokeTestWorkflow>("smoke", "Say hello to every configured reviewer (checks keys and providers).");
         services.AddWorkflow<SeedEvalsWorkflow>("seed-evals", "Rebuild evals/evals.db from evals/cases.json (no API key needed).");
         services.AddWorkflow<DiffWorkflow>("diff", "Show changed C# code since a baseline: --Repo <path> --Base <revision> (no AI).");
-        // services.AddWorkflow<CodeReviewWorkflow>("review", "...");   // next
+        services.AddWorkflow<ReviewWorkflow>("review", "AI review of changed C# code since a baseline: --Repo <path> --Base <revision>.");
 
-        // ---- Tools ------------------------------------------------------------------
-        // Plain C# methods exposed to models as callable functions. The [Description]
-        // attributes become the tool/parameter descriptions the model sees, and the
-        // JSON schema is generated from the method signature.
-        // Workflows receive these via IEnumerable<AITool> and pass them in ChatOptions.Tools;
-        // the UseFunctionInvocation() middleware in ChatClientFactory runs the calls.
-        services.AddSingleton<AITool>(AIFunctionFactory.Create(Tools.GetUtcNow));
+        // ---- Review tools -----------------------------------------------------------
+        // The ONLY tools the review lead model can call. Each runs a prompt from prompts/review/
+        // over the diff, which the workflow passes in. Add a review style: a prompt file + a PromptReviewTool subclass + a line here.
+        services.AddSingleton<PromptLibrary>();
+        services.AddReviewTool<ClaudeBasicReviewTool>();
+
+        // ---- General tools ----------------------------------------------------------
+        // Plain C# methods exposed to models. [Description] text is what the model reads and the
+        // JSON schema comes from the method signature. Workflows receive these via IEnumerable<AITool>.
+        services.AddSingleton<AITool>(AIFunctionFactory.Create(ClockTools.GetUtcNow));
 
         services.AddSingleton<WorkflowRunner>();
         return services;
@@ -42,10 +47,6 @@ public static class WorkflowRegistry
         services.AddSingleton(new WorkflowInfo(name, description));
     }
 
-    /// <summary>Tool implementations. Move to their own files once there are more than a few.</summary>
-    private static class Tools
-    {
-        [Description("Returns the current UTC date and time in ISO 8601 format.")]
-        public static string GetUtcNow() => DateTimeOffset.UtcNow.ToString("O");
-    }
+    private static void AddReviewTool<TTool>(this IServiceCollection services) where TTool : class, IReviewTool =>
+        services.AddSingleton<IReviewTool, TTool>();
 }

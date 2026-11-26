@@ -4,6 +4,7 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using OpenAI;
+using ReviewAssistant.Tracing;
 
 namespace ReviewAssistant.Ai;
 
@@ -12,7 +13,7 @@ namespace ReviewAssistant.Ai;
 /// Everything else in the app depends on <see cref="IChatClient"/> and never changes
 /// when you swap OpenRouter for Anthropic or GitHub Models.
 /// </summary>
-public sealed class ChatClientFactory(IConfiguration config, ILoggerFactory loggerFactory)
+public sealed class ChatClientFactory(IConfiguration config, ILoggerFactory loggerFactory, Tracer tracer)
 {
     // NAMES of the environment variables that hold each secret (the values come from .env,
     // the real environment, or user-secrets). Like os.environ["..."] / process.env.X.
@@ -59,8 +60,19 @@ public sealed class ChatClientFactory(IConfiguration config, ILoggerFactory logg
             .UseLogging(loggerFactory)
             // Runs tool calls the model asks for (tools are registered in Workflows/WorkflowRegistry.cs)
             // and sends the results back, looping until the model gives a final answer.
-            .UseFunctionInvocation(loggerFactory)
-            .ConfigureOptions(o => o.MaxOutputTokens ??= reviewer.MaxOutputTokens)
+            .UseFunctionInvocation(loggerFactory, configure: f =>
+            {
+                f.AllowConcurrentInvocation = true;    // several tool calls in one turn run in parallel
+                f.MaximumIterationsPerRequest = 20;    // hard stop on model <-> tool round trips
+            })
+            .ConfigureOptions(o =>
+            {
+                // Defaults per reviewer; a caller's explicit value wins.
+                o.MaxOutputTokens ??= reviewer.MaxOutputTokens;
+                o.Reasoning ??= new ReasoningOptions { Effort = reviewer.ReasoningEffort };
+            })
+            // Innermost: traces each request actually sent to the provider (see Tracing/).
+            .Use(client => new TracingChatClient(client, tracer, reviewer))
             .Build();
     }
 

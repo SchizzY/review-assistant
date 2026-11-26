@@ -488,3 +488,9 @@ $RECYCLE.BIN/
 
 # Generated eval database (rebuilt by --Workflow seed-evals)
 evals/*.db
+
+# Local run traces (may contain reviewed code)
+.traces/
+
+# Local review results while developing (see Review/ReviewResults.cs)
+results/

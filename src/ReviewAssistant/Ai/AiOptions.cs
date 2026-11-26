@@ -1,3 +1,5 @@
+using Microsoft.Extensions.AI;
+
 namespace ReviewAssistant.Ai;
 
 /// <summary>Bound from the "Ai" section of appsettings.json.</summary>
@@ -23,6 +25,19 @@ public sealed class ReviewerOptions
 
     /// <summary>Upper bound on response length.</summary>
     public int MaxOutputTokens { get; init; } = 2048;
+
+    /// <summary>
+    /// How hard a reasoning model thinks before answering: None, Low, Medium, High or ExtraHigh.
+    /// Thinking tokens count against <see cref="MaxOutputTokens"/>, so high effort can use the whole budget
+    /// before any answer is written (finish reason "length"). Ignored by models that don't reason.
+    /// </summary>
+    public ReasoningEffort ReasoningEffort { get; init; } = ReasoningEffort.Low;
+
+    /// <summary>Price in USD per million input tokens, for cost in traces. Optional; copy from the provider's price list.</summary>
+    public decimal? InputUsdPerMillionTokens { get; init; }
+
+    /// <summary>Price in USD per million output tokens (including reasoning tokens), for cost in traces. Optional.</summary>
+    public decimal? OutputUsdPerMillionTokens { get; init; }
 }
 
 public enum ProviderKind

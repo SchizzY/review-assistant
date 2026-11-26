@@ -123,3 +123,110 @@ We'll start very basic and just have the diff be checked.
 ## 2026-11-26 19:41:59
 
 Nice, okay so let's init git here, have we been making commits? if not that's fine commit what we have. We'll make a few more changes then check the diff viewer okay.
+
+## 2026-11-26 19:42:57
+
+Okay let's now follow anthropic best skill. I want you to read my /superagent
+
+## 2026-11-26 19:44:07
+
+I want you to read the review section of it specifically. There are good rules and such there. I'd like to make a lite version here. Under prompts please, since we don't have langsmith for prompt versioning let's keep it here inside the repo so we can keep it versioned.
+
+## 2026-11-26 19:44:55
+
+Now make a prompts folder structure and we're going to call this basic `review.md`
+
+Since we might add more reviews, QA testing, et cetera, et cetera, maybe something advanced, maybe something specific for reviews, maybe different agents like different ways to review. So we're just going to call this `claude_basic.md`.
+
+## 2026-11-26 19:46:19
+
+Then once you're done there, I require you to make a tool that will initiate a review. Obviously, we will in this case pass `Claude_basic` as the only tool the model can call.
+
+## 2026-11-26 20:15:29
+
+I want a tools folder that actually we call for the review where we pass in the diff. We need the separation of concerns here.
+
+## 2026-11-26 20:16:19
+
+We also can't pass in the entire file. We may overload context. We need to consider chunking the data in.
+
+## 2026-11-26 20:18:33
+
+Yeah, we should create a system prompt.
+
+Something like, you are the review agent. You will have to review this diff called different skills in order to review different parts of the app.
+
+Something along those lines. We're going to have to make a trade-off of not really being able to refine a proper system prompt. 
+
+The trade-off is that we don't get to refine this too much. However, we do want the reviewer to be aware that it has tools that it can call for different levels of review. Right now, it only has claude_basic.
+
+This is probably a good time to allow it to sort of chunk in the diff. So multiple tool calls to the same tool in this case, but to not overload its context.
+
+The idea is we're going to create more tools later for how it's going to output the information. But right now it can just give it in plain English what it would want us to do or what is different, you know, give a proper code review.
+
+Then I'm curious about what the result is going to be because then we're going to enhance the eval harness right after this by working through it.
+
+## 2026-11-26 20:19:25
+
+Also, we need to consider at some point sanitizing the information that we get to try and stop any type of prompt injection and things like that. So we'll need to build some guardrails and actually what the tool can do and cannot do.
+
+## 2026-11-26 20:23:29
+
+I want to run it on this repository. Give me the command to run it on this exact repository.
+
+## 2026-11-26 20:29:01
+
+I think we need to create a small state machine for this so we can see all the tool cores, the costs and things like that, almost like Langsmith. Something just really small since there was an error and I can't tell exactly what the issue is based on what we have now.
+
+## 2026-11-26 20:36:59
+
+Okay, so from the file it seems like we're still overloading it.
+
+## 2026-11-26 20:40:28
+
+Also, I think for now, while we're busy developing, a. Results area would be great, where at the end we write to a. Results so I can see the output.
+
+## 2026-11-26 20:43:10
+
+How is appsettings.json used here?
+
+## 2026-11-26 20:47:30
+
+Okay, some constraints on us.
+
+We need to invoke a tool to generate an output.
+
+The output is going to be structured in two ways.
+
+• A short, humanoriented summary suitable for engineers to skim
+• A machinereadable artifact suitable for automation (JSON or YAML; you decide the shape)
+
+These were the options bestowed upon us.
+
+Short human summary. That's fine. Let's do that and let's create it as summaries to the point.
+
+And then we're going to need a way to build out a JSON file. I'm not doing YAML. I want JSON.
+
+## 2026-11-26 20:53:06
+
+And you'll be able to run this in like a CI workflow. I won't be able to generate files, so we'll have to write the output into the console so they can see it.
+
+Let's make a plan on that of maybe just doing that exact same thing here and actually writing the CI right now to run on this repository.
+
+Let's just use normal GitHub actions for that, shall we?
+
+## 2026-11-26 21:39:48
+
+We have a repo, so we can push this up. Make the entry for this API key if possible. We'll not create different env's since this is only a technical assessment
+
+## 2026-11-26 21:41:05
+
+Do we not have a private rrepo for this?
+
+## 2026-11-26 21:44:17
+
+Okay we'll let's init one now please and push up a 'main' branch. But don't commit everything. Let's keep some for a PR and diff please.
+
+## 2026-11-26 21:44:44
+
+Set up a key as well, I'll apply the value.

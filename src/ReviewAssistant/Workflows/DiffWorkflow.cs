@@ -11,10 +11,8 @@ public sealed class DiffWorkflow(IConfiguration config) : IWorkflow
 {
     public async Task<int> RunAsync(CancellationToken cancellationToken)
     {
-        var repo = config["Repo"] is { Length: > 0 } r ? r : Directory.GetCurrentDirectory();
-        var baseline = config["Base"] is { Length: > 0 } b ? b : "HEAD";
-
-        var changes = await GitDiffReader.ReadAsync(repo, baseline, cancellationToken);
+        var target = ReviewTarget.FromConfig(config);
+        var changes = await GitDiffReader.ReadAsync(target.Repo, target.Baseline, cancellationToken);
 
         Console.WriteLine($"Repo: {changes.RepoPath}");
         Console.WriteLine($"Base: {changes.Baseline}");
@@ -25,24 +23,8 @@ public sealed class DiffWorkflow(IConfiguration config) : IWorkflow
         }
 
         Console.WriteLine($"{changes.Files.Count} changed C# file(s):");
-        foreach (var file in changes.Files)
-        {
-            var renamed = file.OldPath is null ? "" : $" (from {file.OldPath})";
-            Console.WriteLine();
-            Console.WriteLine($"== {file.Kind}: {file.Path}{renamed}  +{file.AddedLines} -{file.RemovedLines}");
-
-            foreach (var hunk in file.Hunks)
-            {
-                Console.WriteLine($"   {hunk.Header}");
-                foreach (var line in hunk.Lines)
-                {
-                    // New-file line numbers: what findings will point at.
-                    var number = line.NewLine?.ToString() ?? "";
-                    var marker = line.Kind switch { LineKind.Added => '+', LineKind.Removed => '-', _ => ' ' };
-                    Console.WriteLine($"   {number,5} {marker} {line.Text}");
-                }
-            }
-        }
+        Console.WriteLine();
+        Console.WriteLine(DiffFormatter.Format(changes));
         return 0;
     }
 }

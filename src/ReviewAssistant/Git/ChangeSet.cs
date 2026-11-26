@@ -2,8 +2,8 @@ namespace ReviewAssistant.Git;
 
 // The parsed result of `git diff`: what the reviewer will look at.
 
-/// <summary>All changed C# files between a baseline and the working tree.</summary>
-public sealed record ChangeSet(string RepoPath, string Baseline, IReadOnlyList<FileChange> Files);
+/// <summary>All changed C# files between a baseline and the working tree. <see cref="BaselineCommit"/> is the resolved SHA.</summary>
+public sealed record ChangeSet(string RepoPath, string Baseline, string BaselineCommit, IReadOnlyList<FileChange> Files);
 
 public enum ChangeKind { Modified, Added, Deleted, Renamed }
 
