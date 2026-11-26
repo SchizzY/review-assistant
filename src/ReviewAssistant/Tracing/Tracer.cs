@@ -34,7 +34,8 @@ public sealed class Tracer
     public void State(string state)
     {
         lock (_states) _states.Add(new StateChange(state, _clock.Elapsed.TotalMilliseconds));
-        Console.Error.WriteLine($"[{_clock.Elapsed.TotalSeconds,6:F1}s] state: {state}");
+        // stdout, like the rest of the output, so the two streams can't interleave in CI logs (e.g. inside the JSON).
+        Console.WriteLine($"[{_clock.Elapsed.TotalSeconds,6:F1}s] state: {state}");
     }
 
     internal void Close(TraceSpan span)

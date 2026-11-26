@@ -118,8 +118,24 @@ public sealed class ReviewWorkflow(
             : Path.Combine(Directory.GetCurrentDirectory(), "results", tracer.RunId);
         var (summaryPath, jsonPath) = artifact.Write(dir);
 
+        // Console is the primary output (CI logs); the files are a convenience. --Review:PrintJson true prints
+        // the JSON too (on by default in GitHub Actions, which also gets annotations and a job summary).
+        var github = GitHubActions.IsRunning;
         Console.WriteLine();
         Console.Write(artifact.ToMarkdown());
+        if (config.GetValue("Review:PrintJson", github))
+        {
+            Console.WriteLine();
+            if (github) Console.WriteLine("::group::review.json (machine-readable result)");
+            else Console.WriteLine("----- review.json -----");
+            Console.WriteLine(artifact.ToJson());
+            if (github) Console.WriteLine("::endgroup::");
+        }
+        if (github)
+        {
+            GitHubActions.Annotate(artifact);
+            GitHubActions.AppendJobSummary(artifact.ToMarkdown(), artifact.ToJson());
+        }
         Console.WriteLine();
         Console.WriteLine($"Summary: {summaryPath}");
         Console.WriteLine($"JSON:    {jsonPath}");

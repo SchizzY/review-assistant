@@ -230,3 +230,41 @@ Okay we'll let's init one now please and push up a 'main' branch. But don't comm
 ## 2026-11-26 21:44:44
 
 Set up a key as well, I'll apply the value.
+
+## 2026-11-26 22:02:07
+
+please push the action. I have updated the key.
+
+## 2026-11-26 22:04:07
+
+<task-notification>
+<task-id>bl1zvww67</task-id>
+<tool-use-id>toolu_01XAKma3m8wotaAb8uTFdN5z</tool-use-id>
+<output-file>C:\Users\cahil\AppData\Local\Temp\claude\6910c55e4fd19951\c6a85a19-84bf-4864-9dd1-e45723833e31\tasks\bl1zvww67.output</output-file>
+<status>completed</status>
+<summary>Background command "Wait for the CI run to finish" completed (exit code 0)</summary>
+</task-notification>
+
+## 2026-11-26 22:06:10
+
+Have the json have a dropdown there as well. So we don't always download a .zip if we don't want to.
+[Attached image. It is on disk at C:\Users\cahil\.bb\thread-storage\thr_78z2tra7t9\Attachments\image-1795723551291-t6lc7j.png — use the Read tool to view it.]
+
+## 2026-11-26 22:08:56
+
+<task-notification>
+<task-id>b0mwpt32i</task-id>
+<tool-use-id>toolu_013XKkmtnYqYcNb81n1C8Uc2</tool-use-id>
+<output-file>C:\Users\cahil\AppData\Local\Temp\claude\6910c55e4fd19951\c6a85a19-84bf-4864-9dd1-e45723833e31\tasks\b0mwpt32i.output</output-file>
+<status>completed</status>
+<summary>Background command "Wait for the new CI run" completed (exit code 0)</summary>
+</task-notification>
+
+## 2026-11-26 22:09:18
+
+Okay seems codex review kicked off but it had a rather good bit of feedback.
+
+## 2026-11-26 22:27:15
+
+Our JSON seems like quite a lot considering the minimal change that would need to take place.
+[Attached image. It is on disk at C:\Users\cahil\.bb\thread-storage\thr_78z2tra7t9\Attachments\image-1795724819523-hqtdds.png — use the Read tool to view it.]

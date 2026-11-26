@@ -1,0 +1,126 @@
+# AI code review of changed C# code.
+# Output is in the job log (summary + full JSON), as annotations on the changed lines, and on the run's Summary tab.
+# Fails the job when the review finds a blocker or major (exit 3) or could not complete (exit 1).
+#
+# Setup: add the repository secret OPENROUTER_API_KEY (Settings > Secrets and variables > Actions).
+# The changed code is sent to the model provider configured in src/ReviewAssistant/appsettings.json.
+#
+# Security model: the API key must never be available to code a pull request controls.
+# - pull_request_target runs this workflow file as it is on main, so a PR can't change the steps that get the key.
+# - The reviewer is built from the trusted base commit (tool/). The PR is checked out separately as data (target/):
+#   it is only read by `git diff`, never built or executed.
+# - Only PRs from branches of this repository are reviewed, so outsiders can't trigger paid model calls.
+# Note: changes to this file in a PR take effect only after they are merged to main.
+name: AI code review
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
+    paths: ["**/*.cs"]
+  push:
+    branches: [main]
+    paths: ["**/*.cs"]
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "Baseline to review against (branch, tag or SHA). Default: the previous commit."
+        required: false
+
+# Read-only token: the review never writes to the repo or the PR.
+permissions:
+  contents: read
+
+# A new push to the same PR cancels the review of the old one (saves tokens).
+concurrency:
+  group: review-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: >-
+      github.event_name != 'pull_request_target' ||
+      (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the reviewer (trusted code from the base commit)
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          path: tool
+          persist-credentials: false
+
+      - name: Check out the change to review (data only, never built or run)
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: target
+          fetch-depth: 0   # full history, so the baseline commit exists
+          persist-credentials: false
+
+      - name: Choose the baseline
+        id: base
+        working-directory: target
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          INPUT_BASE: ${{ inputs.base }}
+        run: |
+          # PRs: only what the PR adds (from where it branched off its target, like GitHub's "Files changed").
+          # Pushes: everything since the previous tip of the branch. Fallback: the previous commit.
+          if [ "$EVENT" = "pull_request_target" ]; then
+            base="$(git merge-base "$PR_BASE_SHA" HEAD)"
+          elif [ -n "$INPUT_BASE" ]; then
+            base="$INPUT_BASE"
+          elif [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            base="$BEFORE"
+          else
+            base="HEAD~1"
+          fi
+          echo "Reviewing changes since: $base"
+          echo "ref=$base" >> "$GITHUB_OUTPUT"
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build the reviewer
+        run: dotnet build tool/src/ReviewAssistant -c Release
+
+      - name: Check the API key is available
+        id: key
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          if [ -z "$OPENROUTER_API_KEY" ]; then
+            echo "::warning title=AI review skipped::The OPENROUTER_API_KEY repository secret is not set."
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The only step with the key. It runs the reviewer built from tool/ (base commit) against target/ (the change).
+      - name: AI review
+        if: steps.key.outputs.available == 'true'
+        working-directory: tool
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          BASE: ${{ steps.base.outputs.ref }}
+        run: >
+          dotnet run --project src/ReviewAssistant -c Release --no-build --
+          --Workflow review --Repo ../target --Base "$BASE" --Output review-output
+
+      # Optional: the same summary.md, review.json and trace as downloadable files. The log has everything.
+      - name: Keep the result files
+        if: always() && steps.key.outputs.available == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ai-review
+          path: |
+            tool/review-output/
+            tool/.traces/
+          if-no-files-found: ignore
+          retention-days: 14
