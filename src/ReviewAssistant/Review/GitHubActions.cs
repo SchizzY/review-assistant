@@ -15,7 +15,8 @@ public static class GitHubActions
 
     public static void Annotate(ReviewArtifact artifact)
     {
-        foreach (var group in artifact.Findings.GroupBy(f => Severity.IsBlocking(f.Severity) ? "error" : "warning"))
+        // Errors only for findings that fail the gate; inferred blockers/majors and minor/nit findings are warnings.
+        foreach (var group in artifact.Findings.GroupBy(f => Severity.Blocks(f.Severity, f.Inferred) ? "error" : "warning"))
         {
             foreach (var f in group.Take(MaxPerLevel))   // findings are already sorted most severe first
             {

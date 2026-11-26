@@ -17,7 +17,8 @@ namespace ReviewAssistant.Workflows;
 /// 4. The agent calls submit_review (the output tool) to keep, merge or drop findings by id and write a short summary.
 /// 5. Writes summary.md (for engineers) and review.json (for automation) to --Output, default results/&lt;run-id&gt;/.
 /// Usage: dotnet run --project src/ReviewAssistant -- --Workflow review --Repo &lt;path&gt; --Base &lt;revision&gt; [--Output &lt;dir&gt;]
-/// Exit codes: 0 looks_good, 3 needs_changes (a blocker or major), 1 incomplete or error.
+/// Exit codes: 0 looks_good or needs_verification (only inferred blockers/majors), 3 needs_changes (a blocker or
+/// major shown from the diff), 1 incomplete or error.
 /// </summary>
 public sealed class ReviewWorkflow(
     IConfiguration config, IReadOnlyList<Reviewer> reviewers, IEnumerable<IReviewTool> reviewTools, PromptLibrary prompts, Tracer tracer) : IWorkflow
@@ -53,7 +54,7 @@ public sealed class ReviewWorkflow(
         ChangeSet diff;
         using (var git = tracer.Start("git", $"diff {target.Baseline}"))
         {
-            diff = await GitDiffReader.ReadAsync(target.Repo, target.Baseline, cancellationToken);
+            diff = await GitDiffReader.ReadAsync(target.Repo, target.Baseline, target.Exclude, cancellationToken);
             git.Set("files", diff.Files.Count);
             git.Set("chars", DiffFormatter.Size(diff));
         }

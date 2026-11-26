@@ -37,5 +37,12 @@ public static class Severity
     /// <summary>Only these make the verdict FINDINGS (superagent's precision bar).</summary>
     public static bool IsBlocking(string severity) => severity is "blocker" or "major";
 
+    /// <summary>
+    /// Whether a finding fails the review gate: a blocker or major the reviewer could show from the diff.
+    /// Inferred findings (they depend on code the reviewer couldn't see) never block; they are listed to verify
+    /// (superagent rule: an inferred finding never triggers work on its own).
+    /// </summary>
+    public static bool Blocks(string severity, bool inferred) => IsBlocking(severity) && !inferred;
+
     public static int Rank(string severity) => Array.IndexOf(All, severity) is var i and >= 0 ? i : All.Length;
 }
