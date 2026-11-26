@@ -234,3 +234,18 @@ Set up a key as well, I'll apply the value.
 ## 2026-11-26 22:02:07
 
 please push the action. I have updated the key.
+
+## 2026-11-26 22:04:07
+
+<task-notification>
+<task-id>bl1zvww67</task-id>
+<tool-use-id>toolu_01XAKma3m8wotaAb8uTFdN5z</tool-use-id>
+<output-file>C:\Users\cahil\AppData\Local\Temp\claude\6910c55e4fd19951\c6a85a19-84bf-4864-9dd1-e45723833e31\tasks\bl1zvww67.output</output-file>
+<status>completed</status>
+<summary>Background command "Wait for the CI run to finish" completed (exit code 0)</summary>
+</task-notification>
+
+## 2026-11-26 22:06:10
+
+Have the json have a dropdown there as well. So we don't always download a .zip if we don't want to.
+[Attached image. It is on disk at C:\Users\cahil\.bb\thread-storage\thr_78z2tra7t9\Attachments\image-1795723551291-t6lc7j.png — use the Read tool to view it.]

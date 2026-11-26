@@ -26,12 +26,42 @@ public static class GitHubActions
         }
     }
 
-    public static void AppendJobSummary(string markdown)
+    /// <summary>GitHub rejects a step summary over 1 MiB; leave room for the markdown around the JSON.</summary>
+    private const int MaxJsonChars = 900_000;
+
+    /// <summary>
+    /// Adds the human summary to the run's Summary tab, followed by the JSON in a collapsed &lt;details&gt; dropdown,
+    /// so both can be read on the page without downloading the artifact zip.
+    /// </summary>
+    public static void AppendJobSummary(string markdown, string json)
     {
-        if (Environment.GetEnvironmentVariable("GITHUB_STEP_SUMMARY") is { Length: > 0 } path)
+        if (Environment.GetEnvironmentVariable("GITHUB_STEP_SUMMARY") is not { Length: > 0 } path)
         {
-            File.AppendAllText(path, markdown + Environment.NewLine);
+            return;
         }
+
+        var body = json.Length <= MaxJsonChars
+            ? json
+            : json[..MaxJsonChars] + "\n... (truncated; the full file is in the ai-review artifact)";
+        // A fence longer than any backtick run in the JSON, so finding text can't close the code block early.
+        var fence = new string('`', Math.Max(3, LongestBacktickRun(body) + 1));
+
+        File.AppendAllText(path,
+            markdown + Environment.NewLine +
+            "<details><summary>review.json (machine-readable result)</summary>" + Environment.NewLine + Environment.NewLine +
+            fence + "json" + Environment.NewLine + body + Environment.NewLine + fence + Environment.NewLine + Environment.NewLine +
+            "</details>" + Environment.NewLine);
+    }
+
+    private static int LongestBacktickRun(string text)
+    {
+        int longest = 0, current = 0;
+        foreach (var c in text)
+        {
+            current = c == '`' ? current + 1 : 0;
+            longest = Math.Max(longest, current);
+        }
+        return longest;
     }
 
     // Workflow commands are line-based, so values must be escaped. Finding text comes from a model reading

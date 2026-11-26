@@ -134,7 +134,7 @@ public sealed class ReviewWorkflow(
         if (github)
         {
             GitHubActions.Annotate(artifact);
-            GitHubActions.AppendJobSummary(artifact.ToMarkdown());
+            GitHubActions.AppendJobSummary(artifact.ToMarkdown(), artifact.ToJson());
         }
         Console.WriteLine();
         Console.WriteLine($"Summary: {summaryPath}");
