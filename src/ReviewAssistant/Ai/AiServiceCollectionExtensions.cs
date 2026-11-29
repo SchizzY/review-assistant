@@ -15,14 +15,21 @@ public static class AiServiceCollectionExtensions
         services.AddSingleton<IReadOnlyList<Reviewer>>(sp =>
         {
             var options = sp.GetRequiredService<IOptions<AiOptions>>().Value;
-            if (options.Reviewers.Count == 0)
+            var enabled = options.Reviewers
+                .Where(r => r.Enabled)
+                .Select(r => options.Provider is { } provider ? r with { Provider = provider } : r)
+                .ToList();
+            if (enabled.Count == 0)
             {
-                throw new InvalidOperationException("No reviewers configured. Add at least one under Ai:Reviewers in appsettings.json.");
+                throw new InvalidOperationException(options.Reviewers.Count == 0
+                    ? "No reviewers configured. Add at least one under Ai:Reviewers in appsettings.json."
+                    : "Every reviewer is disabled. Set \"Enabled\": true on at least one under Ai:Reviewers.");
             }
 
             var factory = sp.GetRequiredService<ChatClientFactory>();
-            return options.Reviewers
-                .Select(r => new Reviewer(r.Name, r.Model, factory.Create(r)))
+            // Mock runs are labelled as such everywhere (output, JSON, traces), so they can't pass for a real model.
+            return enabled
+                .Select(r => new Reviewer(r.Name, r.Provider == ProviderKind.Mock ? $"mock ({r.Model})" : r.Model, factory.Create(r)))
                 .ToList();
         });
 

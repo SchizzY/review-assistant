@@ -102,7 +102,7 @@ public abstract class PromptReviewTool(IReadOnlyList<Reviewer> reviewers, Prompt
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             // One call failing (outage, bad key, timeout) must not sink the other reviewers.
-            return (null, ex.Message, false, false);
+            return (null, ProviderErrors.Describe(ex), false, false);
         }
     }
 

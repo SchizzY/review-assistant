@@ -36,6 +36,8 @@ public sealed class ChatClientFactory(IConfiguration config, ILoggerFactory logg
     {
         IChatClient inner = reviewer.Provider switch
         {
+            ProviderKind.Mock => new MockChatClient(reviewer.Model),
+
             // OpenRouter and GitHub Models both speak the OpenAI wire format,
             // so they share the OpenAI adapter with a different endpoint and key.
             ProviderKind.OpenRouter => OpenAiCompatible(

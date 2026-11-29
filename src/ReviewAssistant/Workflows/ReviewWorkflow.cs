@@ -31,12 +31,16 @@ public sealed class ReviewWorkflow(
     /// <summary>Review tool calls in flight at once, to stay under provider rate limits.</summary>
     private int MaxParallelCalls => config.GetValue("Review:MaxParallelCalls", 4);
 
-    public async Task<int> RunAsync(CancellationToken cancellationToken)
+    public Task<int> RunAsync(CancellationToken cancellationToken) =>
+        ReviewAsync(ReviewTarget.FromConfig(config), cancellationToken);
+
+    /// <summary>Reviews an explicit target (used by the demo workflow, which builds its own sample repo).</summary>
+    public async Task<int> ReviewAsync(ReviewTarget target, CancellationToken cancellationToken)
     {
         // State machine: read-diff -> split -> review -> report -> done (any state can end in failed).
         try
         {
-            var exitCode = await RunStatesAsync(cancellationToken);
+            var exitCode = await RunStatesAsync(target, cancellationToken);
             tracer.State(exitCode == 1 ? "failed" : "done");
             return exitCode;
         }
@@ -47,10 +51,9 @@ public sealed class ReviewWorkflow(
         }
     }
 
-    private async Task<int> RunStatesAsync(CancellationToken cancellationToken)
+    private async Task<int> RunStatesAsync(ReviewTarget target, CancellationToken cancellationToken)
     {
         tracer.State("read-diff");
-        var target = ReviewTarget.FromConfig(config);
         ChangeSet diff;
         using (var git = tracer.Start("git", $"diff {target.Baseline}"))
         {
@@ -89,14 +92,26 @@ public sealed class ReviewWorkflow(
             string.Join("\n", parts.Select(p => "- " + p.Describe()));
 
         tracer.State("review");
-        var reply = await lead.Client.GetResponseAsync(
-            [new ChatMessage(ChatRole.System, systemPrompt.Render(new Dictionary<string, string>())), new ChatMessage(ChatRole.User, request)],
-            options, cancellationToken);
+        var errors = new List<string>();
+        ChatResponse? reply = null;
+        try
+        {
+            reply = await lead.Client.GetResponseAsync(
+                [new ChatMessage(ChatRole.System, systemPrompt.Render(new Dictionary<string, string>())), new ChatMessage(ChatRole.User, request)],
+                options, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Provider failure on the lead (outage, rejected key, rate limit): don't stop here. Run the review tools
+            // directly so the run still completes with the reviewers' findings, or with a clear error if they fail too.
+            errors.Add($"the review agent ({lead.Model}) failed, so findings are uncurated: {ProviderErrors.Describe(ex)}");
+            tracer.State("fallback-review");
+            await binder.ReviewRemainingAsync(tools, cancellationToken);
+        }
 
         var reviewed = tools.SelectMany(t => binder.PartsReviewedBy(t.Name)).ToHashSet();
         var missing = parts.Select(p => p.Number).Where(n => !reviewed.Contains(n)).ToList();
-        var errors = new List<string>();
-        if (submit.Submitted is null)
+        if (submit.Submitted is null && reply is not null)
         {
             errors.Add($"the review agent did not call {SubmitReviewTool.Name}; raw findings are reported uncurated. " +
                        $"Agent said: {Trim(reply.Text)}");

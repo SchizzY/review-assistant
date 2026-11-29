@@ -332,3 +332,119 @@ If not let me know which we're not on and I'll plan the next steps forward.
 ## 2026-11-27 00:20:33
 
 CI fail
+
+## 2026-11-27 00:23:28
+
+> `anthropic/claude-haiku-5.5`
+
+We can update the appsetting and run a review with this once to prove it works. 
+
+Mind mocking a provider please.
+
+I'll do the read me and solutions later as I'll do the writing for it as it's my thoughts etc.
+
+
+> ** Sample C# project / how to point the tool at one**
+
+Mind need to clarify sample C# project. Shall we create a dummy here for us to run this against it for a code review? 
+
+
+> **Enable/disable providers**
+
+Simple enough - let's make it simpler. 
+
+
+> **Short runtime, fast feedback**
+
+Let's make a faster runtime if need be. 
+
+
+> **Copilot provider**
+
+Framework selected hosts copilot.
+
+## 2026-11-27 00:24:57
+
+Can merge PR 2 then make the changes.
+
+## 2026-11-27 00:25:57
+
+<task-notification>
+<task-id>bmo39ldt9</task-id>
+<tool-use-id>toolu_01JQZi7pzusBNLnuVKZwBQgm</tool-use-id>
+<output-file>C:\Users\cahil\AppData\Local\Temp\claude\6910c55e4fd19951\c6a85a19-84bf-4864-9dd1-e45723833e31\tasks\bmo39ldt9.output</output-file>
+<status>completed</status>
+<summary>Background command "Wait for the main review run after merging PR #2" completed (exit code 0)</summary>
+</task-notification>
+
+## 2026-11-29 15:55:14
+
+Okay, and then you can build the README file considering that it's just a README on how to run this app. Should be simple enough.
+
+## 2026-11-29 15:56:11
+
+Additionally, I've increased our limit by another dollar for the code review.
+
+## 2026-11-29 15:59:54
+
+Good shot. I've allowed Anthropic now to be used as a model provider.
+
+## 2026-11-29 16:01:13
+
+I've adjusted my open router models and model providers.
+
+This should now work without any issues.
+
+## 2026-11-29 16:02:41
+
+There are now allowed providers. Please try once more.
+
+## 2026-11-29 16:03:58
+
+You may please commit the changes.
+
+## 2026-11-29 16:05:17
+
+Please push the changes.
+
+## 2026-11-29 16:05:53
+
+Yes, that sounds adequate for pushing all the information we had from our run here now. Let's claude haiku.
+
+## 2026-11-29 16:06:17
+
+What's outstanding? Just the `solutions.md` file, right?
+
+## 2026-11-29 16:13:33
+
+I'd like to discuss a bit about the solutions at NDFile. It's been a few days, so let me see if I can jog my own memory here.
+
+We went with the Microsoft package that you mentioned, which is an official one for Microsoft themselves that they still regularly keep up to date, correct? This one `Microsoft.Extensions.AI`
+
+Given more time, I may have wanted to do a bit more research into this. It seems that it was a decent choice. But if I had given a bit more time, I probably would have dived in a few more with my options, maybe even checked on the community package if it was being maintained regularly by people in the community that all known.
+
+Since OOP isn't something I deal with very often. This project is a bit confusing to some degree, especially with managing of the files and just knowing exactly if the quality of the code is at a respectable level.
+
+Given in more time, I would have dived more rigorously through each file, understood everything, end to end in a lot more detail.
+
+Given enough time as well. I would have also liked to have adapted the CI pipeline or workflow. To put more providers to test what is the most efficient way. Thankfully, GitHub was good enough for this.
+
+I'd have also liked to have found an existing C sharp project where I could have pushed this a bit more to its limits rather than just doing our own code review where we on purpose sabotage certain files in order to have it respond with needs changes.
+
+One thing I am happy about that we did build, but I would have also drilled down more, is our traces. It's a little messy. It gets the job done, but that's definitely something I would have worked harder at.
+
+And then I think is a pretty big focal point on an AI project is obviously the quality of data that you train on. Your evaluation data set or your in 'golden dataset'. I took it pretty rough by telling Claude just to go to Stack Overflow and find some common issues that occur. Which is not a great evaluation sort of harness, but it's a start for this? Otherwise, I would have found existing projects, checked those code reviews, and just found something that maybe is more attuned to this project. And yeah, just really created a much better quality golden data set to work with.
+
+And finally, given more time, the skills that we built for the agent to be able to use, I would have wanted to make sure that is a lot better. I would have liked QA agents that actually would have crawled more part of the code base if we would have had a VM actually have it run on a VM and do its own proofing. Additionally, I would have wanted different models to attack different parts of the code base. Generally, you want two to three models to go through the code base. So having sort of like a workflow or a graph, so to speak, that uses different models with different skills in order to get different parts of the code base to be quite refined.
+
+## 2026-11-29 16:14:47
+
+The information I gave you above, I want you to create a `solutions.md` file of it. It needs to portray as honestly as almost word for word have, but just enough better structure. I don't wish to put myself in a situation where I claim to know more than I do. So please don't embellish anything. Don't try and make it sound better than what it is.
+
+## 2026-11-29 16:16:14
+
+All right, please commit this now to the code base and that existing PR. I think from here we can stop updating the prompts. I believe that I'm going to basically be completed here. The final thing I want you to do is just check whether the CI failed. I just make sure that it's not a credit issue.
+
+## 2026-11-29 16:17:36
+
+Nice, that's fantastic. Good catch. Let's merge the PR in. With the change that you pushed my last prompt in, we're no longer updating the prompts. And with that, then we can be happy.
